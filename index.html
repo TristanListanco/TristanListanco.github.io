@@ -375,6 +375,26 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
 @keyframes drawH { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
+/* Scroll reveals: content is plotted onto the page as it enters from below.
+   Cards wipe down like a drawing being plotted, text rows rise, spec rows follow their card. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .rv:not(.in) { opacity: 0; }
+  .js .rv.in { animation: rise .7s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: var(--d, 0s); }
+  .js .rv-card.in { animation-name: plot; animation-duration: .9s; }
+  .js .rv.in.skip, .js .feature.in.skip .spec > div { animation: none; }
+  .js .feature.in .spec > div { animation: rise .6s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .js .feature.in .spec > div:nth-child(1) { animation-delay: .30s; }
+  .js .feature.in .spec > div:nth-child(2) { animation-delay: .37s; }
+  .js .feature.in .spec > div:nth-child(3) { animation-delay: .44s; }
+  .js .feature.in .spec > div:nth-child(4) { animation-delay: .51s; }
+  .js .feature.in .spec > div:nth-child(5) { animation-delay: .58s; }
+  .js .feature.in .spec > div:nth-child(6) { animation-delay: .65s; }
+}
+@keyframes plot {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(16px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+}
+
 /* ---------- About ---------- */
 .about-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) 28px; gap: clamp(32px, 6vw, 88px); align-items: center; }
 /* Copy comes first in the DOM; the photo is placed in the left column visually */
@@ -847,28 +867,6 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
     <article class="feature">
       <div class="feature-copy">
         <div class="feature-title">
-          <h3>RT-Spark Activity Recognition</h3>
-          <p class="feature-meta">Lab build · 2026</p>
-        </div>
-        <p>Real-time recognition of walking, running and standing still. The RT-Spark board samples its 6-axis IMU and streams the readings over Wi-Fi and MQTT to a cloud stack on Azure. There a small 1D-CNN classifies each 4-second window, PostgreSQL stores the result, and a Flask API serves it to an Android app. The prediction is also sent back to the board's LCD.</p>
-        <div class="actions">
-          <a class="btn btn-ghost" href="https://github.com/TristanListanco/rt-spark-activity-recognition" target="_blank" rel="noopener"><span class="sr-only">RT-Spark Activity Recognition </span>Repository
-            <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
-        </div>
-      </div>
-      <dl class="spec">
-        <div><dt>Board</dt><dd>RT-Spark (STM32F407) · RT-Thread</dd></div>
-        <div><dt>Sensing</dt><dd>ICM-20608 6-axis IMU at 5&nbsp;Hz · RW007 Wi-Fi · MQTT</dd></div>
-        <div><dt>Model</dt><dd>1D-CNN, about 1,200 parameters, 30&nbsp;KB ONNX · 97.2% on held-out board recordings</dd></div>
-        <div><dt>Cloud</dt><dd>Docker Compose on Azure: Mosquitto, PostgreSQL, Flask API</dd></div>
-        <div><dt>App</dt><dd>Android · Kotlin, Jetpack Compose, Volley</dd></div>
-      </dl>
-    </article>
-
-    <article class="feature">
-      <div class="feature-copy">
-        <div class="feature-title">
           <h3>Tabulous</h3>
           <p class="feature-meta">SaaS development · Active and ongoing · 2026</p>
         </div>
@@ -889,6 +887,13 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
     </article>
 
     <div class="tiles">
+      <article class="tile">
+        <div class="tile-top"><span class="silk">STM32F407 · MQTT</span><span class="year">2026</span></div>
+        <h3>RT-Spark Activity Recognition</h3>
+        <p>Walking, running and standing recognition on the RT-Spark board. IMU readings stream over Wi-Fi and MQTT to a 1D-CNN on Azure, and results reach an Android app.</p>
+        <ul class="tags"><li>RT-Thread</li><li>MQTT</li><li>1D-CNN</li><li>Android</li></ul>
+        <a class="tile-link" href="https://github.com/TristanListanco/rt-spark-activity-recognition" target="_blank" rel="noopener"><span class="sr-only">RT-Spark Activity Recognition </span>Repository<span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+      </article>
       <article class="tile">
         <div class="tile-top"><span class="silk">STM32F407ZGT6</span><span class="year">2026</span></div>
         <h3>RT-Spark MP3 Player</h3>
@@ -1282,6 +1287,35 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
         selectFallback();
       }
     });
+  });
+})();
+
+// Scroll reveals: animate content once, only as it enters from below
+(function () {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var targets = '.feature, .tile, .rproj, .skill, .sec-head h2, .sec-head .sec-lede, .subhead, .pub, .event, .xp, .edu li, ' +
+    '.timeline > li, .award, .lead-main, .lead-grid > *, .glance-list > li, .about-copy > *, .work-foot, .col-title';
+  var cards = '.feature, .tile, .rproj, .skill';
+  var io = new IntersectionObserver(function (entries) {
+    var n = 0;
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.style.setProperty('--d', Math.min(n++ * 0.07, 0.28) + 's');
+        el.classList.add('in');
+        io.unobserve(el);
+      } else if (en.boundingClientRect.top < 0) {
+        // Already scrolled past (anchor jump or reload mid-page): show it, no animation
+        el.classList.add('in', 'skip');
+        io.unobserve(el);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+  [].forEach.call(document.querySelectorAll(targets), function (el) {
+    if (el.parentElement && el.parentElement.closest('.rv')) return;
+    el.classList.add('rv');
+    if (el.matches(cards)) el.classList.add('rv-card');
+    io.observe(el);
   });
 })();
 </script>
