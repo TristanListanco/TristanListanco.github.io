@@ -312,6 +312,16 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
   padding-bottom: clamp(56px, 7vw, 96px);
   border-bottom: 1px solid var(--band-line);
 }
+.dots {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+.dots-up {
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+}
+.hero > .wrap, .contact > .wrap { position: relative; z-index: 1; }
 .wordmark { font: 600 1.25rem/1 var(--font-display); letter-spacing: -0.02em; text-decoration: none; }
 .wordmark span { color: var(--band-accent); }
 
@@ -424,11 +434,6 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
 .about-copy h2 { font-size: var(--step-3); font-weight: 600; line-height: 1.06; letter-spacing: -0.025em; }
 .about-copy p { color: var(--fg-muted); max-width: 60ch; }
 .about-copy p strong { color: var(--fg); font-weight: 600; }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); margin: 4px 0 0; }
-.facts div { padding: 16px 0; border-bottom: 1px solid var(--line); }
-.facts div:nth-child(odd) { padding-right: 16px; }
-.facts dt { font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); margin-bottom: 8px; }
-.facts dd { margin: 0; font: 500 0.9375rem/1.45 var(--font-display); }
 .about-grid .side-label { align-self: stretch; justify-content: flex-start; transform: none; }
 .about-grid .side-label::before { order: 2; height: 56px; }
 
@@ -480,6 +485,18 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
 }
 .circle svg { width: 13px; height: 13px; }
 .tile:focus-within .circle, .tile:active .circle { background: var(--surf); border-color: var(--surf); color: var(--abyss); }
+/* Spotlight: a soft glow that follows the pointer across project cards. */
+@property --spot { syntax: "<number>"; inherits: false; initial-value: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .tile, .feature {
+    --spot: 0; --mx: 50%; --my: 50%;
+    background-image: radial-gradient(260px circle at var(--mx) var(--my), rgba(27, 152, 224, calc(0.17 * var(--spot))), transparent 72%);
+    transition: --spot .35s cubic-bezier(.16, 1, .3, 1), transform .25s cubic-bezier(.2,.7,.2,1);
+  }
+  .tile.spot, .feature.spot { --spot: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .tile, .feature { transition: none; } }
+
 @media (hover: hover) {
   .tile:hover { transform: translateY(-4px); }
   .tile:hover .circle { background: var(--surf); border-color: var(--surf); color: var(--abyss); }
@@ -736,6 +753,7 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
 
 <!-- ============ HERO ============ -->
 <section class="hero on-band" id="top" aria-label="Introduction">
+  <canvas class="dots" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
       <div class="hero-copy">
@@ -783,10 +801,10 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
     <ul class="glance-list">
       <li><a href="#work"><span class="gl-label">Work</span><span class="gl-sum">Pepper Watch, real-time activity recognition, STM32 firmware, Android and web apps</span><span class="gl-count">9 projects</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
       <li><a href="#research"><span class="gl-label">Research</span><span class="gl-sum">Published papers from EUSPN 2026 (Elsevier) and ICICT 2026 (Springer)</span><span class="gl-count">2 papers</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
-      <li><a href="#experience"><span class="gl-label">Experience</span><span class="gl-sum">Mobile Engineer at Build My Wealth Inc. and a BS in Computer Applications, class of 2027</span><span class="gl-count">2 roles</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+      <li><a href="#experience"><span class="gl-label">Experience</span><span class="gl-sum">Mobile engineering and a BS in Computer Applications</span><span class="gl-count">2 roles</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
       <li><a href="#awards"><span class="gl-label">Awards</span><span class="gl-sum">Champion at the Analog Devices Academe Expo 2026, plus UNESCO and Huawei placements</span><span class="gl-count">16 placements</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
       <li><a href="#skills"><span class="gl-label">Skills</span><span class="gl-sum">Embedded C/C++, STM32 and FreeRTOS, Swift, Kotlin and YOLO, plus video production</span><span class="gl-count">6 engineering areas</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
-      <li><a href="#leadership"><span class="gl-label">Leadership</span><span class="gl-sum">College Vice Governor, UNESCO SeaBRNet Youth focal person and founder of AquaGuard</span><span class="gl-count">6 roles</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+      <li><a href="#leadership"><span class="gl-label">Leadership</span><span class="gl-sum">Student government, UNESCO youth advocacy and AquaGuard</span><span class="gl-count">6 roles</span><span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
     </ul>
   </div>
 </section>
@@ -796,14 +814,9 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
   <div class="wrap about-grid">
     <div class="about-copy">
       <h2 id="about-title">About<br>Tristan</h2>
-      <p>I study Computer Applications, majoring in Embedded Systems, at Mindanao State University – Iligan Institute of Technology. My work runs from <strong>firmware on STM32 boards</strong> to <strong>iOS and watchOS apps</strong> to <strong>YOLO models on a Raspberry Pi</strong> in a pepper field.</p>
-      <p class="about-more">I'm the lead student member of a university research project on IoT-based aphid detection for bell pepper farms in Northern Mindanao. I'm main author of a systematic review from EUSPN 2026 in Almaty, published in Procedia Computer Science, and co-author of a paper published by Springer in the ICICT 2026 proceedings.</p>
-      <p class="about-more">Outside the lab I serve as College Vice Governor of the CCS Student Council, work as the Philippine focal person for UNESCO SeaBRNet Youth, and edit video. I founded AquaGuard, an IoT water-monitoring project funded through UNESCO Asia.</p>
-      <dl class="facts">
-        <div><dt>Graduating</dt><dd>2027, BS Computer Applications</dd></div>
-        <div><dt>Based in</dt><dd>Iligan City, Philippines</dd></div>
-        <div><dt>Speaks</dt><dd>English, Filipino, Cebuano</dd></div>
-      </dl>
+      <p>I'm majoring in Embedded Systems, and my work runs from <strong>firmware on STM32 boards</strong> to <strong>iOS and watchOS apps</strong> to <strong>YOLO models on a Raspberry Pi</strong> in a pepper field.</p>
+      <p class="about-more">I'm the lead student member of a university research project on IoT-based aphid detection for bell pepper farms in Northern Mindanao.</p>
+      <p class="about-more">Outside the lab I serve as College Vice Governor of the CCS Student Council, work as the Philippine focal person for UNESCO SeaBRNet Youth, and edit video.</p>
       <div class="actions">
         <a class="btn btn-ghost" href="#research">Read my research
           <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -843,8 +856,7 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
           <h3>Pepper Watch</h3>
           <p class="feature-meta">Embedded &amp; IoT · Active and ongoing · 2026</p>
         </div>
-        <p><strong>An ongoing embedded and IoT research project:</strong> an offline edge-AI system that spots aphid damage on bell pepper leaves, running on a Raspberry Pi 5 and on Apple devices.</p>
-        <p>Aphid damage detection for bell pepper farms, built for the research project I help lead. One version runs entirely on an iPhone or iPad, with an Apple Watch app and widgets for field status. The other runs YOLOv8n on a Raspberry Pi 5 above the crop canopy and serves a live dashboard over its own Wi-Fi network, so a farmer only has to join the network to see results.</p>
+        <p>An offline edge-AI system that spots aphid damage on bell pepper leaves, built for the research project I help lead. One version runs entirely on an iPhone or iPad, with an Apple Watch app and widgets for field status. The other runs YOLOv8n on a Raspberry Pi 5 above the crop canopy and serves a live dashboard over its own Wi-Fi network, so a farmer only has to join the network to see results.</p>
         <div class="actions">
           <a class="btn btn-ghost" href="https://github.com/TristanListanco/Pepper-Watch-iOS-watchOS" target="_blank" rel="noopener"><span class="sr-only">Pepper Watch </span>iOS &amp; watchOS repo
             <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
@@ -855,11 +867,9 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
         </div>
       </div>
       <dl class="spec">
-        <div><dt>Status</dt><dd>Ongoing research project, Jan–Dec 2026</dd></div>
         <div><dt>Crop</dt><dd>Bell pepper (<i>Capsicum annuum</i>)</dd></div>
         <div><dt>Mobile</dt><dd>Swift · Create ML · iOS, iPadOS, watchOS</dd></div>
         <div><dt>Edge</dt><dd>Raspberry Pi 5 · camera · YOLOv8n</dd></div>
-        <div><dt>Internet</dt><dd>Not required. Inference stays on the device</dd></div>
         <div><dt>Paper</dt><dd>Systematic review in Procedia Computer Science (EUSPN 2026)</dd></div>
       </dl>
     </article>
@@ -878,9 +888,8 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
         </div>
       </div>
       <dl class="spec">
-        <div><dt>Status</dt><dd>Live and in active development</dd></div>
         <div><dt>Stack</dt><dd>Next.js · TypeScript · Supabase (PostgreSQL)</dd></div>
-        <div><dt>Judging</dt><dd>Phone scoring by judge code or QR code · session desk · venue screen · LED wall · results sheet</dd></div>
+        <div><dt>Judging</dt><dd>Phone scoring by judge code or QR code</dd></div>
         <div><dt>Quality</dt><dd>Playwright and Vitest tests</dd></div>
         <div><dt>Hosting</dt><dd>Vercel</dd></div>
       </dl>
@@ -891,7 +900,7 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
         <div class="tile-top"><span class="silk">STM32F407 · MQTT</span><span class="year">2026</span></div>
         <h3>RT-Spark Activity Recognition</h3>
         <p>Walking, running and standing recognition on the RT-Spark board. IMU readings stream over Wi-Fi and MQTT to a 1D-CNN on Azure, and results reach an Android app.</p>
-        <ul class="tags"><li>RT-Thread</li><li>MQTT</li><li>1D-CNN</li><li>Android</li></ul>
+        <ul class="tags"><li>RT-Thread</li><li>1D-CNN</li><li>Android</li></ul>
         <a class="tile-link" href="https://github.com/TristanListanco/rt-spark-activity-recognition" target="_blank" rel="noopener"><span class="sr-only">RT-Spark Activity Recognition </span>Repository<span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
       </article>
       <article class="tile">
@@ -912,13 +921,13 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
         <div class="tile-top"><span class="silk">Android · IoT</span><span class="year">2024</span></div>
         <h3>Project AquaGuard</h3>
         <p>The Kotlin companion app for AquaGuard's water-quality monitoring device, used in community water filtration and storage.</p>
-        <ul class="tags"><li>Kotlin</li><li>Android</li><li>IoT</li></ul>
+        <ul class="tags"><li>Kotlin</li></ul>
         <a class="tile-link" href="https://github.com/TristanListanco/ProjectAquaGuard" target="_blank" rel="noopener"><span class="sr-only">Project AquaGuard </span>Repository<span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
       </article>
       <article class="tile">
         <div class="tile-top"><span class="silk">MERN · PWA</span><span class="year">2023</span></div>
         <h3>Online Web LMS</h3>
-        <p>A learning management system built as a progressive web app on MongoDB, Express, React and Node.</p>
+        <p>A learning management system built as a progressive web app.</p>
         <ul class="tags"><li>MongoDB</li><li>Express</li><li>React</li><li>Node</li></ul>
         <a class="tile-link" href="https://github.com/TristanListanco/lms-project" target="_blank" rel="noopener"><span class="sr-only">Online Web LMS </span>Repository<span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
       </article>
@@ -926,7 +935,7 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
         <div class="tile-top"><span class="silk">React Native · PWA</span><span class="year">2022</span></div>
         <h3>Practical Research for Beginners</h3>
         <p>A learning app that walks senior high school students through their first research project, step by step.</p>
-        <ul class="tags"><li>React Native</li><li>PWA</li><li>EdTech</li></ul>
+        <ul class="tags"><li>EdTech</li></ul>
         <a class="tile-link" href="https://github.com/TristanListanco/Practical-Research-For-Beginners-1" target="_blank" rel="noopener"><span class="sr-only">Practical Research for Beginners </span>Repository<span class="circle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
       </article>
     </div>
@@ -982,22 +991,22 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
       <article class="rproj">
         <div class="rproj-top"><span>Jan–Dec 2026</span><span class="r">Lead student member</span></div>
         <h4>IoT System for Aphid Damage Detection in Bell Pepper Farms of Northern Mindanao</h4>
-        <p>University-approved research project, College of Computer Studies, MSU-IIT. Pepper Watch is its field system.</p>
+        <p>College of Computer Studies, MSU-IIT. Pepper Watch is its field system.</p>
       </article>
       <article class="rproj">
         <div class="rproj-top"><span>Jan–Dec 2025</span><span class="r">Member</span></div>
         <h4>CLENS: Garbage Awareness App using Gamification and IoT</h4>
-        <p>University-approved research project, College of Computer Studies. Led to the CLENS Alpha paper, published in the ICICT 2026 proceedings.</p>
+        <p>College of Computer Studies. Led to the CLENS Alpha paper.</p>
       </article>
       <article class="rproj">
         <div class="rproj-top"><span>Jan–Dec 2025</span><span class="r">Member</span></div>
         <h4>AquaGuard Pilot-Scale Implementation in Iligan City</h4>
-        <p>Technology extension project of the Department of Computer Applications, deploying AquaGuard in the community.</p>
+        <p>Technology extension project of the Department of Computer Applications.</p>
       </article>
       <article class="rproj">
         <div class="rproj-top"><span>Apr 2024</span><span class="r">USD 1,000 seed grant</span></div>
         <h4>Water-Based Innovation Pilot in Puerto Princesa, Palawan</h4>
-        <p>Funded through the UNESCO Water Resilience Challenge 2024 (Road to Bali) for a pilot implementation in Palawan.</p>
+        <p>Funded through the UNESCO Water Resilience Challenge 2024 (Road to Bali).</p>
       </article>
     </div>
 
@@ -1034,7 +1043,6 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
     <div class="sec-head">
       <p class="side-label" aria-hidden="true">Experience</p>
       <h2 id="xp-title">Experience &amp;<br>Education</h2>
-      <p class="sec-lede">A mobile engineering role, freelance video editing, and a Computer Applications degree finishing in 2027.</p>
     </div>
 
     <div class="lead-grid">
@@ -1123,7 +1131,6 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
         <h3>Beyond code</h3>
         <div class="note"><h4>Video production</h4><p>Final Cut Pro, DaVinci Resolve and Premiere Pro. Scripts and direction for explainer videos, pitch videos and advocacy campaigns.</p></div>
         <div class="note"><h4>Design &amp; content</h4><p>Publication materials for social media, plus fashion and pop-culture content, including pageant and drag promotional videos.</p></div>
-        <div class="note"><h4>People</h4><p>Leadership and management, interpersonal communication, community engagement, environmental sustainability.</p></div>
         <div class="note"><h4>Spoken languages</h4><p>English, Filipino, Cebuano.</p></div>
       </div>
     </div>
@@ -1138,7 +1145,6 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
     <div class="sec-head">
       <p class="side-label" aria-hidden="true">Leadership</p>
       <h2 id="lead-title">Leadership &amp;<br>Community</h2>
-      <p class="sec-lede">Student government, youth advocacy for water and two grassroots ventures.</p>
     </div>
 
     <div class="lead-grid">
@@ -1176,10 +1182,11 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
 
 <!-- ============ CONTACT ============ -->
 <section class="contact on-band section view" id="contact" aria-labelledby="contact-title">
+  <canvas class="dots dots-up" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="contact-grid">
       <p class="side-label" aria-hidden="true">Contact</p>
-      <h2 id="contact-title"><span class="thin">Get in touch</span> about work, research or ideas.</h2>
+      <h2 id="contact-title">Get in touch.</h2>
       <div class="contact-side">
         <p>Email is the fastest way to reach me about research collaborations, speaking, freelance work or anything you see on this site.</p>
         <div class="email-row">
@@ -1215,7 +1222,7 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
   <div class="wrap">
     <div class="footer">
       <span>© 2026 Tristan E. Listanco</span>
-      <span>Iligan City, Philippines · 8.2280° N, 124.2452° E</span>
+      <span>Iligan City, Philippines</span>
       <a href="#top" data-top>Back to top ↑</a>
     </div>
   </div>
@@ -1316,6 +1323,126 @@ html[data-view="contact"] #contact { display: flex; flex-direction: column; just
     el.classList.add('rv');
     if (el.matches(cards)) el.classList.add('rv-card');
     io.observe(el);
+  });
+})();
+
+/* Dot field (hero and contact band). The idea comes from the Dot Grid background
+   on reactbits.dev; this is a from-scratch canvas 2D version in the Deep Sea palette. */
+(function () {
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var GAP = 28, RANGE = 150, BASE = [36, 123, 160], ACT = [27, 152, 224], BASE_A = 0.52, MAXR = 520;
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function dotField(host) {
+    var cv = host.querySelector('.dots');
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d');
+    var W = 0, H = 0, dpr = 1, cols = 0, rows = 0, v = null, px = -1e4, py = -1e4;
+    var hover = false, shocks = [], raf = 0, visible = true, t0 = 0;
+    function draw(now) {
+      raf = 0;
+      if (!W) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      var busy = false, i = 0, x, y, d, k, cur, target, a0, s, j;
+      for (j = shocks.length - 1; j >= 0; j--) {
+        shocks[j].r = (now - shocks[j].t) * 0.6;
+        if (shocks[j].r > MAXR) shocks.splice(j, 1); else busy = true;
+      }
+      for (var r = 0; r < rows; r++) {
+        y = GAP / 2 + r * GAP;
+        for (var c = 0; c < cols; c++, i++) {
+          x = GAP / 2 + c * GAP;
+          target = 0;
+          if (hover) {
+            d = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+            if (d < RANGE) { k = 1 - d / RANGE; target = k * k * (3 - 2 * k); }
+          }
+          for (j = 0; j < shocks.length; j++) {
+            s = shocks[j];
+            d = Math.abs(Math.sqrt((x - s.x) * (x - s.x) + (y - s.y) * (y - s.y)) - s.r);
+            if (d < 60) target = Math.max(target, (1 - d / 60) * (1 - s.r / MAXR));
+          }
+          cur = v[i] += (target - v[i]) * (target > v[i] ? 0.35 : 0.06);
+          if (cur > 0.004) busy = true; else if (cur !== 0 && target === 0) cur = v[i] = 0;
+          a0 = 1;
+          if (!still) { a0 = clamp((now - t0 - (x / W + y / H) * 500) / 500); if (a0 < 1) busy = true; }
+          ctx.fillStyle = 'rgba(' + Math.round(BASE[0] + (ACT[0] - BASE[0]) * cur) + ',' + Math.round(BASE[1] + (ACT[1] - BASE[1]) * cur) + ',' + Math.round(BASE[2] + (ACT[2] - BASE[2]) * cur) + ',' + ((BASE_A + cur * (0.95 - BASE_A)) * a0).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(x, y, 1.3 + cur * 2.4, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+      if (busy && visible && !still) raf = requestAnimationFrame(draw);
+    }
+    function kick() { if (!raf && visible && W) raf = requestAnimationFrame(draw); }
+    function size() {
+      var b = host.getBoundingClientRect();
+      if (!b.width || !b.height) { W = 0; return; }
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = b.width; H = b.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cols = Math.ceil(W / GAP); rows = Math.ceil(H / GAP);
+      v = new Float32Array(cols * rows);
+      if (!t0) t0 = performance.now();
+      kick();
+    }
+    if (!still) {
+      host.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var b = host.getBoundingClientRect();
+        px = e.clientX - b.left; py = e.clientY - b.top; hover = true; kick();
+      });
+      host.addEventListener('pointerleave', function () { hover = false; kick(); });
+      host.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('a, button, input, textarea')) return;
+        var b = host.getBoundingClientRect();
+        shocks.push({ x: e.clientX - b.left, y: e.clientY - b.top, r: 0, t: performance.now() }); kick();
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(host);
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(size).observe(host); else { window.addEventListener('resize', size); size(); }
+  }
+  [].forEach.call(document.querySelectorAll('.hero, .contact'), dotField);
+})();
+
+/* Count up on the hero stats (idea: Count Up on reactbits.dev). */
+(function () {
+  var box = document.querySelector('.hero-stats');
+  if (!box || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var nums = [].slice.call(box.querySelectorAll('.num')).map(function (el) {
+    return { el: el, to: parseInt(el.textContent, 10), w: el.textContent.length };
+  });
+  function show(n, x) { var t = String(Math.round(x)); while (t.length < n.w) t = '0' + t; n.el.textContent = t; }
+  nums.forEach(function (n) { show(n, 0); });
+  new IntersectionObserver(function (en, io) {
+    if (!en[0].isIntersecting) return;
+    io.disconnect();
+    var start = performance.now() + 350;
+    (function tick(now) {
+      var done = true;
+      nums.forEach(function (n, i) {
+        var p = Math.min(Math.max((now - start - i * 90) / 1100, 0), 1);
+        if (p < 1) done = false;
+        show(n, n.to * (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p)));
+      });
+      if (!done) requestAnimationFrame(tick);
+    })(performance.now());
+  }, { threshold: 0.4 }).observe(box);
+})();
+
+/* Spotlight cards (idea: Spotlight Card on reactbits.dev). Position only; the glow is CSS. */
+(function () {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  [].forEach.call(document.querySelectorAll('.tile, .feature'), function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var b = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - b.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - b.top) + 'px');
+      el.classList.add('spot');
+    });
+    el.addEventListener('pointerleave', function () { el.classList.remove('spot'); });
   });
 })();
 </script>
